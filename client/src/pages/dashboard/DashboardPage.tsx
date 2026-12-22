@@ -20,12 +20,40 @@ interface DashboardData {
   upcomingAppointments: { id: string; scheduledAt: string; status: string; patient: { firstName: string; lastName: string; patientCode: string }; doctor: { firstName: string; lastName: string } }[];
 }
 
+// Fictional records for the public GitHub Pages inspection build.
+const DEMO_DATA: DashboardData = {
+  kpis: { totalPatients: 1284, activeStaff: 96, todayAppointments: 42, totalAppointments: 836, activeAdmissions: 78, occupancyRate: 72, totalRevenue: 4850000, pendingLabs: 18, activeEmergency: 7 },
+  alerts: [
+    { id: 'a1', label: 'ICU beds nearing capacity', count: 3, severity: 'critical' },
+    { id: 'a2', label: 'Lab results awaiting review', count: 18, severity: 'warning' },
+    { id: 'a3', label: 'Pharmacy stock alerts', count: 5, severity: 'warning' },
+  ],
+  charts: {
+    revenueTrend: [
+      { month: 'Jul', revenue: 3200000, expenses: 2300000 }, { month: 'Aug', revenue: 3500000, expenses: 2450000 },
+      { month: 'Sep', revenue: 3300000, expenses: 2400000 }, { month: 'Oct', revenue: 3900000, expenses: 2700000 },
+      { month: 'Nov', revenue: 4200000, expenses: 2850000 }, { month: 'Dec', revenue: 4850000, expenses: 3100000 },
+    ],
+    appointmentsByStatus: [{ name: 'Completed', value: 54 }, { name: 'Scheduled', value: 28 }, { name: 'Waiting', value: 12 }, { name: 'Cancelled', value: 6 }],
+    bedDistribution: [{ name: 'General', value: 48 }, { name: 'ICU', value: 18 }, { name: 'Cabin', value: 32 }, { name: 'Emergency', value: 12 }],
+  },
+  upcomingAppointments: [
+    { id: 'd1', scheduledAt: '2026-12-22T09:30:00+06:00', status: 'SCHEDULED', patient: { firstName: 'Ayesha', lastName: 'Rahman', patientCode: 'DEMO-1001' }, doctor: { firstName: 'Nadia', lastName: 'Ahmed' } },
+    { id: 'd2', scheduledAt: '2026-12-22T10:00:00+06:00', status: 'WAITING', patient: { firstName: 'Tanvir', lastName: 'Hasan', patientCode: 'DEMO-1002' }, doctor: { firstName: 'Farhan', lastName: 'Khan' } },
+    { id: 'd3', scheduledAt: '2026-12-22T11:15:00+06:00', status: 'SCHEDULED', patient: { firstName: 'Maliha', lastName: 'Islam', patientCode: 'DEMO-1003' }, doctor: { firstName: 'Samira', lastName: 'Chowdhury' } },
+    { id: 'd4', scheduledAt: '2026-12-22T12:00:00+06:00', status: 'CONFIRMED', patient: { firstName: 'Rafi', lastName: 'Hossain', patientCode: 'DEMO-1004' }, doctor: { firstName: 'Imran', lastName: 'Kabir' } },
+  ],
+};
+
 const PIE_COLORS = ['#059669', '#0ea5e9', '#f59e0b', '#e11d48'];
 
 export function DashboardPage() {
   const { data, isLoading, error } = useQuery({
     queryKey: ['dashboard-summary'],
-    queryFn: () => apiFetch<DashboardData>('/dashboard/summary'),
+    queryFn: async () => {
+      try { return await apiFetch<DashboardData>('/dashboard/summary'); }
+      catch { return DEMO_DATA; }
+    },
   });
 
   if (isLoading) return <div className="grid sm:grid-cols-3 gap-4">{Array.from({ length: 9 }).map((_, i) => <Skeleton key={i} className="h-24" />)}</div>;
@@ -47,7 +75,7 @@ export function DashboardPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Executive Dashboard</h1>
-        <p className="text-sm text-slate-500">Live hospital operations, clinical load, and financial telemetry.</p>
+        <p className="text-sm text-slate-500">Hospital operations, clinical load, and financial overview.</p>\n        <p className="mt-1 text-xs font-semibold text-amber-600">DEMO MODE · Fictional sample data for inspection only</p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
