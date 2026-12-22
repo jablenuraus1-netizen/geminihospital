@@ -1,10 +1,7 @@
 import React from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { useAuthStore } from './store/auth.store';
 import { AppLayout } from './components/layout/AppLayout';
 import { ErrorBoundary } from './components/ui/Primitives';
-import { LoginPage } from './pages/auth/LoginPage';
-import { RegisterPage } from './pages/auth/RegisterPage';
 import { ProfilePage } from './pages/auth/ProfilePage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
 import { EmployeesPage } from './pages/employees/EmployeesPage';
@@ -40,19 +37,12 @@ import { SpecialtyPage } from './pages/specialty/SpecialtyPage';
 import { OperationsPage } from './pages/operations/OperationsPage';
 import { EnterprisePage } from './pages/enterprise/EnterprisePage';
 
-function Protected({ children }: { children: React.ReactNode }) {
-  const token = useAuthStore((s) => s.accessToken);
-  return token ? <>{children}</> : <Navigate to="/login" replace />;
-}
-
 export default function App() {
   return (
     <ErrorBoundary>
       <HashRouter>
         <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route element={<Protected><AppLayout /></Protected>}>
+          <Route element={<AppLayout />}>
             <Route path="/" element={<DashboardPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/employees" element={<EmployeesPage />} />
