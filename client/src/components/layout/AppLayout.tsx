@@ -1,15 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Activity, Bell, ChevronDown, ChevronRight, LogOut, Menu, Moon, Search, Sun, X } from 'lucide-react';
+import { Activity, Bell, ChevronDown, ChevronRight, Menu, Moon, Search, Sun, X } from 'lucide-react';
 import { NAV_ITEMS } from '../../lib/constants';
-import { useAuthStore } from '../../store/auth.store';
 import { useUiStore } from '../../store/ui.store';
 import { usePermission } from '../../hooks/usePermission';
 import { Button, Input } from '../ui/Primitives';
 
 export function AppLayout() {
-  const user = useAuthStore((s) => s.user);
-  const logout = useAuthStore((s) => s.logout);
   const { darkMode, toggleDarkMode } = useUiStore();
   const { hasRole } = usePermission();
   const navigate = useNavigate();
@@ -146,13 +143,7 @@ export function AppLayout() {
               {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </Button>
             <Button variant="ghost" onClick={() => navigate('/notifications')} aria-label="Notifications"><Bell className="h-4 w-4" /></Button>
-            <div className="hidden sm:block text-right px-2">
-              <p className="text-xs font-semibold">{user?.firstName} {user?.lastName}</p>
-              <p className="text-[11px] text-emerald-600">{user?.roles[0]}</p>
-            </div>
-            <Button variant="secondary" onClick={() => { logout(); navigate('/login'); }} title="Sign out">
-              <LogOut className="h-4 w-4" />
-            </Button>
+            <span className="hidden sm:inline text-xs font-medium text-emerald-600">Inspection mode</span>
           </div>
         </header>
         <main ref={mainRef} className="flex-1 overflow-y-auto p-4 md:p-6">
