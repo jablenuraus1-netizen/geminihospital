@@ -50,7 +50,7 @@ const makeRows = (key:string) => {
   return row;
  });
 };
-const loadRows=(key:string):any[]=>{try{return JSON.parse(localStorage.getItem('hms-demo-'+key)||'null')??makeRows(key)}catch{return makeRows(key)}};
+const loadRows=(key:string):any[]=>{try{return JSON.parse(localStorage.getItem('hms-demo-'+key)||'null')??(key==='patients'?demoPatients:makeRows(key))}catch{return key==='patients'?demoPatients:makeRows(key)}};
 const saveRows=(key:string,rows:any[])=>localStorage.setItem('hms-demo-'+key,JSON.stringify(rows));
 function demoApi<T>(path:string,init:RequestInit={}):T {
  const method=(init.method||'GET').toUpperCase();
@@ -66,7 +66,7 @@ function demoApi<T>(path:string,init:RequestInit={}):T {
   if(method==='DELETE'){saveRows(key,rows.filter(r=>String(r.id)!==id));return {success:true} as T;}
   return rows as T;
  }
- if(p==='/patients'||p==='/patients/'){let rows=loadRows('patients') .length?loadRows('patients'):demoPatients;if(method==='POST'){const row={...body,id:'p-'+Date.now(),patientCode:'DEMO-'+Date.now()};rows=[row,...rows];saveRows('patients',rows);return row as T;}if(method==='PATCH'){rows=rows.map(r=>String(r.id)===id?{...r,...body}:r);saveRows('patients',rows);return rows.find(r=>String(r.id)===id) as T;}const q=(url.searchParams.get('search')||'').toLowerCase();return {items:rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q)),total:rows.length} as T;}
+ if(p==='/patients'||p==='/patients/'||p.startsWith('/patients/')){let rows=loadRows('patients');if(method==='POST'){const row={...body,id:'p-'+Date.now(),patientCode:'DEMO-'+Date.now()};rows=[row,...rows];saveRows('patients',rows);return row as T;}if(method==='PATCH'){rows=rows.map(r=>String(r.id)===id?{...r,...body}:r);saveRows('patients',rows);return rows.find(r=>String(r.id)===id) as T;}if(p.split('/').length>2)return rows.find(r=>String(r.id)===id) as T;const q=(url.searchParams.get('search')||'').toLowerCase();return {items:rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q)),total:rows.length} as T;}
  if(p==='/employees'||p==='/employees/'){let rows=demoEmployees;if(method==='POST'){const row={...body,id:'e-'+Date.now(),employeeCode:'EMP-DEMO-'+Date.now()};return row as T;}if(method==='PATCH')return {...body,id} as T;return {items:rows,total:rows.length} as T;}
  if(p==='/departments'||p==='/departments/')return demoDepartments as T;
  if(p==='/appointments'||p==='/appointments/'){if(method==='POST')return {...body,id:'apt-'+Date.now(),status:'SCHEDULED'} as T;return demoAppointments as T;}
